@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>星岛果岭 · Starlight Greens</title>
+<meta name="description" content="3D 奇幻浮岛迷你高尔夫：穿越晨樱浮岛、暮秋枫谷与星夜极光，支持单人闯关、双人同屏对战与亲子简单模式。">
+<meta name="theme-color" content="#141029">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231b1636'/%3E%3Ccircle cx='32' cy='40' r='13' fill='%23ffe08a'/%3E%3Cpath d='M32 10v20' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M32 10l16 6-16 6z' fill='%23ff7eb6'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three/three.module.js",
+    "three/addons/": "./vendor/three/addons/"
+  }
+}
+</script>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<!-- 顶部 HUD（游戏中显示） -->
+<header id="hud" class="hud hidden">
+  <div class="hud-left">
+    <div class="hole-pill">
+      <span id="hud-world" class="world-badge">晨樱浮岛</span>
+      <span id="hud-hole" class="hole-name">第 1 洞 · 樱花初径</span>
+    </div>
+    <div class="meta-row">
+      <span class="meta-chip">标准杆 <strong id="hud-par">2</strong></span>
+      <span class="meta-chip stars-chip" id="hud-stars" aria-label="本洞星星">☆☆☆</span>
+      <span class="meta-chip easy-chip hidden" id="hud-easy-badge">简单模式</span>
+    </div>
+    <div id="hud-tip" class="tip-bar">向后拖拽蓄力，松手推杆！</div>
+  </div>
+
+  <div class="hud-center">
+    <div id="hud-turn" class="turn-pill hidden">
+      <span id="turn-dot" class="turn-dot p1"></span>
+      <span id="turn-label">玩家 1 回合</span>
+    </div>
+    <div class="stroke-card">
+      <div class="stroke-num" id="hud-strokes">0</div>
+      <div class="stroke-sub">当前杆数</div>
+    </div>
+    <div id="hud-p2-scores" class="p2-mini hidden">
+      <span class="p1-tag">☀ P1: <strong id="p1-total">0</strong></span>
+      <span class="p2-tag">🌙 P2: <strong id="p2-total">0</strong></span>
+    </div>
+  </div>
+
+  <div class="hud-right">
+    <button class="icon-btn" id="btn-cam-left" title="向左旋转视角 (Q/←)">↺</button>
+    <button class="icon-btn" id="btn-cam-right" title="向右旋转视角 (E/→)">↻</button>
+    <button class="icon-btn" id="btn-overview" title="俯视全局 (Tab)">🗺</button>
+    <button class="icon-btn" id="btn-reset" title="重打本洞 (R)">⟲</button>
+    <button class="icon-btn" id="btn-mute" title="开关音乐音效 (M)">🔊</button>
+    <button class="icon-btn" id="btn-menu" title="选关 / 菜单 (Esc)">☰</button>
+  </div>
+</header>
+
+<!-- 底部蓄力条 -->
+<div id="power-wrap" class="power-wrap hidden">
+  <div class="power-track"><div id="power-fill" class="power-fill"></div></div>
+  <div class="power-text"><span id="power-pct">0%</span> · 松手推杆（拖回球处取消）</div>
+</div>
+
+<!-- 屏幕中央动态播报 -->
+<div id="banner" class="banner hidden"></div>
+
+<!-- 调试信息（?debug 时开启） -->
+<div id="debug-hud" class="debug-hud hidden"></div>
+
+<!-- 开始菜单 / 选关弹窗 -->
+<div id="overlay-menu" class="overlay">
+  <div class="panel menu-panel">
+    <div class="brand">
+      <div class="logo-orb">⛳</div>
+      <h1>星岛果岭</h1>
+      <p class="en-sub">STARLIGHT GREENS · 3D 奇幻浮岛迷你高尔夫</p>
+    </div>
+
+    <div class="mode-grid">
+      <button class="mode-card primary" id="btn-start-solo">
+        <span class="m-ic">✨</span>
+        <span class="m-title">单人 9 洞巡回</span>
+        <span class="m-desc">穿越晨樱、暮秋与星夜极光，收集全部 27 颗星</span>
+      </button>
+      <button class="mode-card accent" id="btn-start-2p">
+        <span class="m-ic">☀🌙</span>
+        <span class="m-title">双人同屏对战</span>
+        <span class="m-desc">轮流推杆同场比拼，适合亲子与朋友共享屏幕</span>
+      </button>
+    </div>
+
+    <div class="toggle-row">
+      <label class="switch-label">
+        <input type="checkbox" id="chk-easy">
+        <span class="switch-ui"></span>
+        <span><strong>简单模式（亲子友好）</strong>：更长反弹辅助线 + 更宽容球洞判定</span>
+      </label>
+    </div>
+
+    <div class="hole-picker-head">
+      <span>直接跳洞试玩</span>
+      <span id="save-summary" class="save-summary"></span>
+    </div>
+    <div id="hole-grid" class="hole-grid"></div>
+
+    <div class="controls-help">
+      <span>🎯 <strong>左键/单指拖拽</strong>：拉杆蓄力瞄准</span>
+      <span>🎥 <strong>右键拖拽 / Q E</strong>：旋转视角</span>
+      <span>🗺 <strong>Tab</strong>：俯视全局</span>
+      <span>⟲ <strong>R</strong>：重开本洞</span>
+    </div>
+  </div>
+</div>
+
+<!-- 进洞结算弹窗 -->
+<div id="overlay-hole" class="overlay hidden">
+  <div class="panel result-panel">
+    <div id="res-kicker" class="res-kicker">第 1 洞完成</div>
+    <h2 id="res-title" class="res-title">小鸟球！</h2>
+    <div id="res-stars" class="res-stars">★★★</div>
+    <div id="res-stats" class="res-stats"></div>
+    <div class="btn-row">
+      <button class="btn ghost" id="btn-replay-hole">再打一次</button>
+      <button class="btn gold" id="btn-next-hole">下一洞 →</button>
+    </div>
+  </div>
+</div>
+
+<!-- 9 洞总成绩单 -->
+<div id="overlay-tour" class="overlay hidden">
+  <div class="panel tour-panel">
+    <div class="res-kicker">巡回赛圆满结束</div>
+    <h2 id="tour-title" class="res-title">星岛传奇！</h2>
+    <div id="tour-subtitle" class="tour-sub"></div>
+    <div id="scorecard-wrap" class="scorecard-wrap"></div>
+    <div class="btn-row">
+      <button class="btn ghost" id="btn-tour-menu">返回主菜单</button>
+      <button class="btn gold" id="btn-tour-again">再来一轮</button>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
