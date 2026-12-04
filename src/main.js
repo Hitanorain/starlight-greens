@@ -283,6 +283,7 @@ function startHole(index) {
   el.holeModal.classList.add('hidden');
   el.tourModal.classList.add('hidden');
   el.hud.classList.remove('hidden');
+  document.body.classList.add('hall-hide');
 
   syncHud();
   showBanner(`第 ${c.id} 洞 · ${c.name}`, 1300);
@@ -384,12 +385,14 @@ function finishHole() {
 
   const nextBtn = document.getElementById('btn-next-hole');
   nextBtn.textContent = state.holeIndex >= COURSES.length - 1 ? '查看总成绩单 🏆' : '下一洞 →';
+  document.body.classList.remove('hall-hide');
   el.holeModal.classList.remove('hidden');
 }
 
 function showTourSummary() {
   state.phase = 'tour_done';
   el.holeModal.classList.add('hidden');
+  document.body.classList.remove('hall-hide');
   el.tourModal.classList.remove('hidden');
 
   const totalPar = state.tourScores.reduce((a, r) => a + r.par, 0);
@@ -639,6 +642,7 @@ function openMenu() {
   el.tourModal.classList.add('hidden');
   buildHoleGrid();
   el.menu.classList.remove('hidden');
+  document.body.classList.remove('hall-hide');
 }
 
 document.getElementById('btn-start-solo').addEventListener('click', () => {
@@ -675,6 +679,7 @@ el.btnMute.addEventListener('click', () => {
   syncHud();
 });
 document.getElementById('btn-menu').addEventListener('click', openMenu);
+document.getElementById('btn-hole-menu').addEventListener('click', openMenu);
 
 document.getElementById('btn-replay-hole').addEventListener('click', () => {
   state.tourScores.pop();

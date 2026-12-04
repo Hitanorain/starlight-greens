@@ -144,7 +144,80 @@ html, body {
 .p1-tag strong { color: #ffe08a; }
 .p2-tag strong { color: #ff9ad0; }
 
-.hud-right { display: flex; gap: 7px; flex-wrap: wrap; justify-content: flex-end; }
+.hud-right { display: flex; gap: 7px; flex-wrap: wrap; justify-content: flex-end; align-items: center; }
+.pill-nav-btn {
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--glass);
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  text-decoration: none;
+  white-space: nowrap;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+}
+.pill-nav-btn:hover {
+  transform: translateY(-2px);
+  background: var(--glass-hi);
+  border-color: var(--gold);
+}
+.nav-btn-link {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 游戏厅统一返回按钮（左上角；开始菜单 / 结算界面显示，游戏中隐藏以免与 HUD 重叠） */
+#hallHome {
+  position: fixed;
+  z-index: 2147483000;
+  left: max(12px, env(safe-area-inset-left));
+  top: max(12px, env(safe-area-inset-top));
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 14px 0 10px;
+  border-radius: 20px;
+  background: rgba(18, 20, 36, 0.62);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  font: 600 15px/1 -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: opacity 0.25s, transform 0.1s, background 0.15s;
+}
+#hallHome:hover { background: rgba(18, 20, 36, 0.82); }
+#hallHome:active { transform: scale(0.94); }
+#hallHome svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+body.hall-hide #hallHome {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
 .icon-btn {
   width: 40px;
   height: 40px;

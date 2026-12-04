@@ -7,7 +7,7 @@
 <meta name="description" content="3D 奇幻浮岛迷你高尔夫：穿越晨樱浮岛、暮秋枫谷与星夜极光，支持单人闯关、双人同屏对战与亲子简单模式。">
 <meta name="theme-color" content="#141029">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231b1636'/%3E%3Ccircle cx='32' cy='40' r='13' fill='%23ffe08a'/%3E%3Cpath d='M32 10v20' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M32 10l16 6-16 6z' fill='%23ff7eb6'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 <script type="importmap">
 {
   "imports": {
@@ -18,6 +18,7 @@
 </script>
 </head>
 <body>
+<a id="hallHome" href="https://hitanorain.github.io/" title="回到游戏厅" aria-label="回到游戏厅"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>游戏厅</span></a>
 <canvas id="game"></canvas>
 
 <!-- 顶部 HUD（游戏中显示） -->
@@ -56,7 +57,8 @@
     <button class="icon-btn" id="btn-overview" title="俯视全局 (Tab)">🗺</button>
     <button class="icon-btn" id="btn-reset" title="重打本洞 (R)">⟲</button>
     <button class="icon-btn" id="btn-mute" title="开关音乐音效 (M)">🔊</button>
-    <button class="icon-btn" id="btn-menu" title="选关 / 菜单 (Esc)">☰</button>
+    <button class="pill-nav-btn" id="btn-menu" title="返回开始菜单 (Esc)">🏠 开始</button>
+    <a class="pill-nav-btn" href="https://hitanorain.github.io/" title="返回游戏厅">🎮 游戏厅</a>
   </div>
 </header>
 
@@ -125,6 +127,7 @@
     <div id="res-stars" class="res-stars">★★★</div>
     <div id="res-stats" class="res-stats"></div>
     <div class="btn-row">
+      <button class="btn ghost" id="btn-hole-menu">🏠 返回开始</button>
       <button class="btn ghost" id="btn-replay-hole">再打一次</button>
       <button class="btn gold" id="btn-next-hole">下一洞 →</button>
     </div>
@@ -139,12 +142,13 @@
     <div id="tour-subtitle" class="tour-sub"></div>
     <div id="scorecard-wrap" class="scorecard-wrap"></div>
     <div class="btn-row">
-      <button class="btn ghost" id="btn-tour-menu">返回主菜单</button>
+      <a class="btn ghost nav-btn-link" href="https://hitanorain.github.io/">🎮 返回游戏厅</a>
+      <button class="btn ghost" id="btn-tour-menu">🏠 返回开始</button>
       <button class="btn gold" id="btn-tour-again">再来一轮</button>
     </div>
   </div>
 </div>
 
-<script type="module" src="src/main.js"></script>
+<script type="module" src="src/main.js?v=2"></script>
 </body>
 </html>
